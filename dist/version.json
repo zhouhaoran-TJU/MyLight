@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "2.1-beta",
+  "versionCode": 13,
+  "versionName": "2.2-beta",
   "apkUrl": "https://github.com/zhouhaoran-TJU/MyLight/raw/main/dist/MyLight-beta.apk",
-  "notes": "修复 MiMo 直连兼容性：默认切换到 mimo-v2-omni，MiMo 官方请求使用 max_completion_tokens，并增强 JSON 输出约束和错误提示。"
+  "notes": "界面全新简约风格：中性深色配色、平面按钮、图标顶栏和白色保存键；分页改为文字加下划线，改动用黄点提示；滑杆去掉卡片，点名称或归零图标即可复位；工具菜单改为底部面板；长按 AI 一键优化、长按撤销看历史、长按保存进导出设置。"
 }

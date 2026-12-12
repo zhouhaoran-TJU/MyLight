@@ -50,6 +50,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -164,8 +165,13 @@ public final class MainActivity extends Activity {
     private LinearLayout panelTabs;
     private LinearLayout controls;
     private ScrollView controlScroll;
-    private Button undoToolbarButton;
-    private Button redoToolbarButton;
+    private static final int UI_BG = 0xFF0E0F12;
+    private static final int UI_PANEL = 0xFF15161A;
+    private static final int UI_PREVIEW = 0xFF09090B;
+    private static final int UI_TEXT_SECONDARY = 0xFF9A9EA7;
+    private static final int UI_ON_LIGHT = 0xFF0C0D10;
+    private ImageButton undoToolbarButton;
+    private ImageButton redoToolbarButton;
     private Bitmap originalBitmap;
     private Bitmap fastSourceBitmap;
     private Bitmap qualitySourceBitmap;
@@ -325,17 +331,16 @@ public final class MainActivity extends Activity {
     private View createContentView() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        setGradientBackground(root, Color.rgb(7, 10, 15), Color.rgb(14, 20, 31),
-                GradientDrawable.Orientation.TOP_BOTTOM);
+        root.setBackgroundColor(UI_BG);
 
         root.addView(createToolbar(), new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(50)));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(52)));
 
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         if (landscape) {
             LinearLayout workspace = new LinearLayout(this);
             workspace.setOrientation(LinearLayout.HORIZONTAL);
-            workspace.setBackgroundColor(Color.rgb(8, 10, 14));
+            workspace.setBackgroundColor(UI_BG);
             root.addView(workspace, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -369,8 +374,7 @@ public final class MainActivity extends Activity {
 
     private View createImageFrame() {
         FrameLayout imageFrame = new FrameLayout(this);
-        setGradientBackground(imageFrame, Color.rgb(5, 7, 12), Color.rgb(17, 24, 36),
-                GradientDrawable.Orientation.TL_BR);
+        imageFrame.setBackgroundColor(UI_PREVIEW);
         imageView = new GpuImageView(this);
         imageView.setVisibility(View.GONE);
         imageView.setOnTouchListener((view, event) -> handlePreviewTouch(event));
@@ -428,8 +432,7 @@ public final class MainActivity extends Activity {
         compareLabel.setGravity(Gravity.CENTER);
         compareLabel.setPadding(dp(12), 0, dp(12), 0);
         GradientDrawable compareBackground = new GradientDrawable();
-        compareBackground.setColor(Color.argb(190, 14, 18, 25));
-        compareBackground.setStroke(dp(1), Color.rgb(89, 199, 255));
+        compareBackground.setColor(Color.argb(170, 0, 0, 0));
         compareBackground.setCornerRadius(dp(14));
         compareLabel.setBackground(compareBackground);
         compareLabel.setVisibility(View.GONE);
@@ -438,14 +441,13 @@ public final class MainActivity extends Activity {
         compareParams.setMargins(dp(12), dp(12), 0, 0);
         imageFrame.addView(compareLabel, compareParams);
         statusPill = new TextView(this);
-        statusPill.setTextColor(Color.rgb(226, 246, 255));
+        statusPill.setTextColor(Color.WHITE);
         statusPill.setTextSize(11f);
         statusPill.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         statusPill.setGravity(Gravity.CENTER);
         statusPill.setPadding(dp(9), 0, dp(9), 0);
-        GradientDrawable statusBackground = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] {Color.argb(210, 18, 31, 46), Color.argb(210, 20, 52, 68)});
-        statusBackground.setStroke(dp(1), Color.rgb(89, 199, 255));
+        GradientDrawable statusBackground = new GradientDrawable();
+        statusBackground.setColor(Color.argb(170, 0, 0, 0));
         statusBackground.setCornerRadius(dp(13));
         statusPill.setBackground(statusBackground);
         FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
@@ -851,25 +853,27 @@ public final class MainActivity extends Activity {
     private View createControlPanel(boolean landscape) {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        setGradientBackground(panel, Color.rgb(18, 24, 38), Color.rgb(7, 10, 16),
-                GradientDrawable.Orientation.TOP_BOTTOM);
+        panel.setBackgroundColor(UI_PANEL);
         panel.setPadding(landscape ? dp(8) : 0, 0, landscape ? dp(8) : 0, 0);
         panelTabs = new LinearLayout(this);
         panelTabs.setOrientation(LinearLayout.HORIZONTAL);
-        panelTabs.setPadding(dp(12), dp(8), dp(12), dp(8));
-        setGradientBackground(panelTabs, Color.rgb(18, 26, 40), Color.rgb(10, 14, 22),
-                GradientDrawable.Orientation.LEFT_RIGHT);
+        panelTabs.setPadding(dp(8), 0, dp(8), 0);
+        panelTabs.setBackgroundColor(UI_PANEL);
         panel.addView(panelTabs, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(54)));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(46)));
+        View tabDivider = new View(this);
+        tabDivider.setBackgroundColor(Color.argb(20, 255, 255, 255));
+        panel.addView(tabDivider, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 1));
         rebuildPanelTabs();
 
         controlScroll = new ScrollView(this);
         controlScroll.setFillViewport(false);
-        controlScroll.setBackgroundColor(Color.rgb(10, 14, 22));
+        controlScroll.setBackgroundColor(UI_PANEL);
         controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.VERTICAL);
-        controls.setPadding(dp(16), dp(8), dp(16), landscape ? dp(24) : dp(18));
-        controls.setBackgroundColor(Color.rgb(10, 14, 22));
+        controls.setPadding(dp(16), dp(4), dp(16), landscape ? dp(24) : dp(18));
+        controls.setBackgroundColor(UI_PANEL);
         controlScroll.addView(controls);
         panel.addView(controlScroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -894,51 +898,86 @@ public final class MainActivity extends Activity {
     private View createToolbar() {
         LinearLayout toolbar = new LinearLayout(this);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        boolean compact = getResources().getDisplayMetrics().widthPixels < dp(390);
-        toolbar.setPadding(dp(compact ? 8 : 12), dp(5), dp(compact ? 8 : 12), dp(5));
-        setGradientBackground(toolbar, Color.rgb(19, 31, 48), Color.rgb(7, 10, 16),
-                GradientDrawable.Orientation.LEFT_RIGHT);
+        boolean compact = getResources().getDisplayMetrics().widthPixels < dp(380);
+        toolbar.setPadding(dp(6), 0, dp(12), 0);
+        toolbar.setBackgroundColor(UI_BG);
+
+        ImageButton openButton = createIconButton(R.drawable.ic_image, "打开图片");
+        openButton.setOnClickListener(v -> openImage());
+        toolbar.addView(openButton, toolbarIconParams());
 
         TextView title = new TextView(this);
-        title.setText(compact ? "ML" : "MyLight");
+        title.setText(compact ? "" : "MyLight");
         title.setTextColor(Color.WHITE);
-        title.setTextSize(19f);
+        title.setTextSize(17f);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setPadding(dp(4), 0, 0, 0);
         toolbar.addView(title, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.MATCH_PARENT, 1f));
 
-        LinearLayout actions = new LinearLayout(this);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-
-        Button openButton = createButton("打开");
-        openButton.setOnClickListener(v -> openImage());
-        addToolbarButton(actions, openButton);
-
-        Button aiButton = createButton("AI");
+        ImageButton aiButton = createIconButton(R.drawable.ic_auto, "AI 助手（长按一键优化）");
         aiButton.setOnClickListener(v -> showAiAssistantDialog());
-        addToolbarIconButton(actions, aiButton);
+        aiButton.setOnLongClickListener(v -> {
+            autoEnhance();
+            return true;
+        });
+        toolbar.addView(aiButton, toolbarIconParams());
 
-        undoToolbarButton = createButton("↶");
+        undoToolbarButton = createIconButton(R.drawable.ic_undo, "撤销");
         undoToolbarButton.setOnClickListener(v -> undoLastEdit());
-        addToolbarIconButton(actions, undoToolbarButton);
+        undoToolbarButton.setOnLongClickListener(v -> {
+            showHistoryDialog();
+            return true;
+        });
+        toolbar.addView(undoToolbarButton, toolbarIconParams());
 
-        redoToolbarButton = createButton("↷");
+        redoToolbarButton = createIconButton(R.drawable.ic_redo, "重做");
         redoToolbarButton.setOnClickListener(v -> redoLastEdit());
-        addToolbarIconButton(actions, redoToolbarButton);
+        toolbar.addView(redoToolbarButton, toolbarIconParams());
 
-        Button saveButton = createButton("保存");
-        saveButton.setOnClickListener(v -> saveImage(null));
-        addToolbarButton(actions, saveButton);
-
-        Button moreButton = createButton("⋯");
+        ImageButton moreButton = createIconButton(R.drawable.ic_more_horiz, "工具");
         moreButton.setOnClickListener(v -> showMoreActions());
-        addToolbarIconButton(actions, moreButton);
-        toolbar.addView(actions, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        toolbar.addView(moreButton, toolbarIconParams());
+
+        Button saveButton = new Button(this);
+        saveButton.setText("保存");
+        saveButton.setAllCaps(false);
+        saveButton.setTextSize(14f);
+        saveButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        saveButton.setTextColor(UI_ON_LIGHT);
+        saveButton.setBackgroundResource(R.drawable.bg_primary_button);
+        saveButton.setStateListAnimator(null);
+        saveButton.setMinWidth(0);
+        saveButton.setMinHeight(0);
+        saveButton.setPadding(dp(16), 0, dp(16), 0);
+        saveButton.setOnClickListener(v -> saveImage(null));
+        saveButton.setOnLongClickListener(v -> {
+            showExportSettingsDialog();
+            return true;
+        });
+        LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(34));
+        saveParams.leftMargin = dp(6);
+        toolbar.addView(saveButton, saveParams);
         updateHistoryButtons();
         return toolbar;
+    }
+
+    private LinearLayout.LayoutParams toolbarIconParams() {
+        return new LinearLayout.LayoutParams(dp(42), dp(42));
+    }
+
+    private ImageButton createIconButton(int iconRes, String description) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(iconRes);
+        button.setColorFilter(Color.WHITE);
+        button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        button.setPadding(dp(10), dp(10), dp(10), dp(10));
+        button.setBackgroundResource(R.drawable.bg_icon_button);
+        button.setContentDescription(description);
+        button.setTooltipText(description);
+        return button;
     }
 
     private void addToolbarButton(LinearLayout row, Button button) {
@@ -957,67 +996,129 @@ public final class MainActivity extends Activity {
     }
 
     private void showMoreActions() {
+        Sheet sheet = newSheet("工具");
         ScrollView scrollView = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(dp(14), dp(8), dp(14), dp(10));
         scrollView.addView(layout);
-        layout.addView(createActionSection("常用", new ActionItem[] {
+        layout.addView(createActionSection("常用", sheet, new ActionItem[] {
+                new ActionItem("一键优化", this::autoEnhance),
                 new ActionItem("AI 助手", this::showAiAssistantDialog),
                 new ActionItem("历史记录", this::showHistoryDialog),
-                new ActionItem("一键优化", this::autoEnhance),
-                new ActionItem("导出设置", this::showExportSettingsDialog),
-                new ActionItem("意见反馈", this::showFeedbackDialog)
+                new ActionItem("导出设置", this::showExportSettingsDialog)
         }));
-        layout.addView(createActionSection("预览", new ActionItem[] {
-                new ActionItem(compareSliderMode ? "关闭滑杆对比" : "开启滑杆对比", () -> {
+        layout.addView(createActionSection("预览", sheet, new ActionItem[] {
+                new ActionItem(compareSliderMode ? "关闭滑杆对比" : "滑杆对比", () -> {
                     compareSliderMode = !compareSliderMode;
                     renderPreview(false);
+                    updateStatusPill();
                 }),
-                new ActionItem(clippingWarningEnabled ? "关闭裁切警告" : "开启裁切警告", () -> {
+                new ActionItem(clippingWarningEnabled ? "关闭裁切警告" : "裁切警告", () -> {
                     clippingWarningEnabled = !clippingWarningEnabled;
                     renderPreview(false);
+                    updateStatusPill();
                 }),
-                new ActionItem("重置预览缩放", () -> {
+                new ActionItem("重置缩放", () -> {
                     previewZoom = 1f;
                     previewPanX = 0f;
                     previewPanY = 0f;
                     applyPreviewTransform();
-                }),
-                new ActionItem("长按对比原图", () ->
-                        Toast.makeText(this, "按住预览图查看原图，松开恢复当前效果", Toast.LENGTH_SHORT).show())
+                })
         }));
-        layout.addView(createActionSection("批量与滤镜", new ActionItem[] {
-                new ActionItem("批量选择图片", this::openBatchImages),
-                new ActionItem("批量导出当前效果", this::exportBatchImages),
+        layout.addView(createActionSection("批量与滤镜", sheet, new ActionItem[] {
+                new ActionItem("批量选图", this::openBatchImages),
+                new ActionItem("批量导出", this::exportBatchImages),
                 new ActionItem("导入滤镜", this::showImportFiltersDialog),
                 new ActionItem("导出滤镜", this::showExportFiltersDialog),
-                new ActionItem("复制滤镜分享码", this::copyPresetShareCode),
-                new ActionItem("粘贴分享码导入", this::showImportShareCodeDialog)
+                new ActionItem("复制分享码", this::copyPresetShareCode),
+                new ActionItem("粘贴分享码", this::showImportShareCodeDialog)
         }));
-        layout.addView(createActionSection("草稿与系统", new ActionItem[] {
+        layout.addView(createActionSection("草稿与系统", sheet, new ActionItem[] {
                 new ActionItem("保存草稿", this::saveDraft),
                 new ActionItem("加载草稿", this::showDraftsDialog),
                 new ActionItem("检查更新", () -> checkForUpdates(true)),
+                new ActionItem("意见反馈", this::showFeedbackDialog),
                 new ActionItem("重置全部", this::resetAll)
         }));
-        new AlertDialog.Builder(this)
-                .setTitle("工具")
-                .setView(scrollView)
-                .setNegativeButton("关闭", null)
-                .show();
+        TextView tips = new TextView(this);
+        tips.setText("长按预览图看原图 · 双指缩放 · 长按撤销看历史 · 长按保存进导出设置");
+        tips.setTextColor(UI_TEXT_SECONDARY);
+        tips.setTextSize(11f);
+        tips.setGravity(Gravity.CENTER);
+        tips.setPadding(dp(8), dp(14), dp(8), 0);
+        layout.addView(tips);
+        sheet.body.addView(scrollView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        sheet.show();
     }
 
-    private View createActionSection(String title, ActionItem[] items) {
+    private View createActionSection(String title, Sheet sheet, ActionItem[] items) {
         LinearLayout section = new LinearLayout(this);
         section.setOrientation(LinearLayout.VERTICAL);
         section.addView(createSectionLabel(title));
-        GridLayout grid = createButtonGrid(2);
+        GridLayout grid = createButtonGrid(3);
         for (ActionItem item : items) {
-            addActionButton(grid, item);
+            addActionButton(grid, new ActionItem(item.label, () -> {
+                sheet.dismiss();
+                item.action.run();
+            }));
         }
         section.addView(grid);
         return section;
+    }
+
+    private static final class Sheet {
+        final android.app.Dialog dialog;
+        final LinearLayout body;
+
+        Sheet(android.app.Dialog dialog, LinearLayout body) {
+            this.dialog = dialog;
+            this.body = body;
+        }
+
+        void show() {
+            dialog.show();
+        }
+
+        void dismiss() {
+            dialog.dismiss();
+        }
+    }
+
+    /** 从底部滑出的面板：圆角顶部、拖动条、标题。 */
+    private Sheet newSheet(String title) {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setBackgroundResource(R.drawable.bg_sheet);
+        body.setPadding(dp(16), dp(8), dp(16), dp(20));
+        View handleBar = new View(this);
+        handleBar.setBackgroundResource(R.drawable.bg_sheet_handle);
+        LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(dp(36), dp(4));
+        handleParams.gravity = Gravity.CENTER_HORIZONTAL;
+        handleParams.bottomMargin = dp(10);
+        body.addView(handleBar, handleParams);
+        if (title != null) {
+            TextView titleView = new TextView(this);
+            titleView.setText(title);
+            titleView.setTextColor(Color.WHITE);
+            titleView.setTextSize(17f);
+            titleView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            titleView.setPadding(dp(4), 0, dp(4), dp(2));
+            body.addView(titleView);
+        }
+        dialog.setContentView(body);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            window.setGravity(Gravity.BOTTOM);
+            window.setWindowAnimations(android.R.style.Animation_InputMethod);
+            window.setDimAmount(0.5f);
+            int width = Math.min(getResources().getDisplayMetrics().widthPixels, dp(600));
+            window.setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        return new Sheet(dialog, body);
     }
 
     private void addActionButton(GridLayout grid, ActionItem item) {
@@ -2212,24 +2313,40 @@ public final class MainActivity extends Activity {
     }
 
     private void addPrimaryPanelTab(String label, int panel, boolean selected, boolean changed) {
-        String displayLabel = changed ? label + " •" : label;
-        Button button = createButton(displayLabel, selected);
-        button.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
-        button.setOnClickListener(v -> {
+        TextView tab = new TextView(this);
+        if (changed) {
+            android.text.SpannableString text = new android.text.SpannableString(label + " •");
+            text.setSpan(new android.text.style.ForegroundColorSpan(Color.rgb(255, 196, 86)),
+                    label.length() + 1, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            tab.setText(text);
+        } else {
+            tab.setText(label);
+        }
+        tab.setTextSize(14f);
+        tab.setGravity(Gravity.CENTER);
+        tab.setTextColor(selected ? Color.WHITE : UI_TEXT_SECONDARY);
+        tab.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
+        if (selected) {
+            GradientDrawable line = new GradientDrawable();
+            line.setColor(Color.WHITE);
+            line.setCornerRadius(dp(1));
+            LayerDrawable indicator = new LayerDrawable(new Drawable[] {line});
+            indicator.setLayerGravity(0, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            indicator.setLayerSize(0, dp(20), dp(2));
+            tab.setBackground(indicator);
+        }
+        tab.setOnClickListener(v -> {
             activePanel = panel;
             if (isAdjustPanel(panel)) {
                 activeAdjustPanel = panel;
             }
             rebuildPanelTabs();
             renderControls();
+            if (controlScroll != null) {
+                controlScroll.scrollTo(0, 0);
+            }
         });
-        if (selected) {
-            button.setElevation(dp(6));
-        }
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(38), 1f);
-        params.leftMargin = dp(3);
-        params.rightMargin = dp(3);
-        panelTabs.addView(button, params);
+        panelTabs.addView(tab, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
     }
 
     private void renderControls() {
@@ -2761,21 +2878,19 @@ public final class MainActivity extends Activity {
 
     private LayerDrawable createFilterButtonBackground(Bitmap thumbnail, boolean selected) {
         GradientDrawable fallback = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {Color.rgb(27, 37, 56), Color.rgb(10, 14, 22)});
-        fallback.setCornerRadius(dp(8));
-        fallback.setStroke(dp(1), Color.rgb(76, 96, 125));
+                new int[] {Color.rgb(36, 37, 42), Color.rgb(22, 23, 27)});
+        fallback.setCornerRadius(dp(10));
         if (thumbnail == null || thumbnail.isRecycled()) {
             return new LayerDrawable(new Drawable[] {fallback});
         }
         Drawable image = new CoverBitmapDrawable(thumbnail);
         GradientDrawable shade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {Color.argb(36, 255, 255, 255), Color.argb(184, 2, 5, 10)});
-        shade.setCornerRadius(dp(8));
+                new int[] {Color.TRANSPARENT, Color.argb(170, 0, 0, 0)});
+        shade.setCornerRadius(dp(10));
         GradientDrawable stroke = new GradientDrawable();
         stroke.setColor(Color.TRANSPARENT);
-        stroke.setCornerRadius(dp(8));
-        stroke.setStroke(dp(selected ? 2 : 1), selected ? Color.rgb(255, 255, 255)
-                : Color.argb(150, 110, 134, 166));
+        stroke.setCornerRadius(dp(10));
+        stroke.setStroke(dp(2), selected ? Color.WHITE : Color.TRANSPARENT);
         return new LayerDrawable(new Drawable[] {image, shade, stroke});
     }
 
@@ -2790,12 +2905,13 @@ public final class MainActivity extends Activity {
 
     private TextView createSectionLabel(String text) {
         TextView label = new TextView(this);
-        label.setText("▌ " + text);
-        label.setTextColor(Color.rgb(221, 241, 255));
-        label.setTextSize(13f);
+        label.setText(text);
+        label.setTextColor(UI_TEXT_SECONDARY);
+        label.setTextSize(12f);
         label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        label.setLetterSpacing(0.04f);
         label.setGravity(Gravity.CENTER_VERTICAL);
-        label.setPadding(dp(2), dp(12), 0, dp(7));
+        label.setPadding(dp(2), dp(14), 0, dp(8));
         return label;
     }
 
@@ -2857,12 +2973,7 @@ public final class MainActivity extends Activity {
     private void addSlider(String label, float initialValue, float min, float max, SliderConsumer consumer) {
         LinearLayout sliderRow = new LinearLayout(this);
         sliderRow.setOrientation(LinearLayout.VERTICAL);
-        sliderRow.setPadding(dp(12), dp(8), dp(12), dp(8));
-        GradientDrawable rowBackground = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] {Color.rgb(13, 18, 29), Color.rgb(9, 13, 21)});
-        rowBackground.setStroke(dp(1), Color.rgb(25, 35, 52));
-        rowBackground.setCornerRadius(dp(12));
-        sliderRow.setBackground(rowBackground);
+        sliderRow.setPadding(dp(2), dp(2), 0, 0);
 
         LinearLayout topRow = new LinearLayout(this);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -2870,19 +2981,17 @@ public final class MainActivity extends Activity {
 
         TextView nameLabel = new TextView(this);
         nameLabel.setText(label);
-        nameLabel.setTextColor(floatChanged(initialValue) ? Color.WHITE : Color.rgb(202, 211, 224));
-        nameLabel.setTextSize(12f);
-        nameLabel.setTypeface(Typeface.DEFAULT, floatChanged(initialValue) ? Typeface.BOLD : Typeface.NORMAL);
+        nameLabel.setTextSize(13f);
         nameLabel.setSingleLine(true);
         nameLabel.setEllipsize(TextUtils.TruncateAt.END);
         topRow.addView(nameLabel, new LinearLayout.LayoutParams(0, dp(34), 1f));
 
         int sliderAccent = sliderAccent(label);
         EditText valueInput = new EditText(this);
-        valueInput.setTextColor(Color.rgb(232, 237, 244));
-        valueInput.setTextSize(12f);
-        valueInput.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        valueInput.setGravity(Gravity.CENTER);
+        valueInput.setTextColor(Color.WHITE);
+        valueInput.setTextSize(13f);
+        valueInput.setFontFeatureSettings("tnum");
+        valueInput.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         valueInput.setSingleLine(true);
         valueInput.setSelectAllOnFocus(true);
         valueInput.setInputType(InputType.TYPE_CLASS_NUMBER
@@ -2890,21 +2999,17 @@ public final class MainActivity extends Activity {
                 | InputType.TYPE_NUMBER_FLAG_SIGNED);
         valueInput.setImeOptions(EditorInfo.IME_ACTION_DONE);
         valueInput.setPadding(dp(4), 0, dp(4), 0);
-        GradientDrawable inputBackground = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {blend(Color.rgb(12, 17, 27), sliderAccent, 0.18f),
-                        Color.rgb(7, 10, 16)});
-        inputBackground.setStroke(dp(1), blend(Color.rgb(83, 105, 135), sliderAccent, 0.48f));
-        inputBackground.setCornerRadius(dp(8));
-        valueInput.setBackground(inputBackground);
-        LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(dp(62), dp(32));
-        valueParams.leftMargin = dp(6);
+        valueInput.setBackground(null);
+        LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(dp(60), dp(32));
+        valueParams.leftMargin = dp(4);
         topRow.addView(valueInput, valueParams);
 
-        Button resetButton = createButton("0", false, Color.rgb(232, 162, 80));
-        resetButton.setTextSize(11f);
-        LinearLayout.LayoutParams resetParams = new LinearLayout.LayoutParams(dp(44), dp(32));
-        resetParams.leftMargin = dp(5);
-        topRow.addView(resetButton, resetParams);
+        ImageButton resetButton = createIconButton(R.drawable.ic_reset, "归零");
+        resetButton.setPadding(dp(8), dp(8), dp(8), dp(8));
+        topRow.addView(resetButton, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        nameLabel.setTag(resetButton);
+        nameLabel.setOnClickListener(v -> resetButton.performClick());
+        styleSliderName(nameLabel, initialValue);
         sliderRow.addView(topRow, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(34)));
 
@@ -2912,12 +3017,10 @@ public final class MainActivity extends Activity {
         seekBar.setMax(200);
         seekBar.setProgressTintList(ColorStateList.valueOf(sliderAccent));
         seekBar.setThumbTintList(ColorStateList.valueOf(Color.rgb(241, 250, 255)));
-        seekBar.setProgressBackgroundTintList(ColorStateList.valueOf(blend(Color.rgb(28, 37, 55),
-                sliderAccent, 0.2f)));
+        seekBar.setProgressBackgroundTintList(ColorStateList.valueOf(Color.rgb(58, 60, 66)));
         seekBar.setSplitTrack(false);
         LinearLayout.LayoutParams seekParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(36));
-        seekParams.topMargin = dp(4);
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(32));
         sliderRow.addView(seekBar, seekParams);
 
         SliderBinding binding = new SliderBinding(seekBar, initialValue, min, max);
@@ -2932,8 +3035,7 @@ public final class MainActivity extends Activity {
                 consumer.accept(value);
                 binding.value = value;
                 updateSliderLabel(valueInput, label, value);
-                nameLabel.setTextColor(floatChanged(value) ? Color.WHITE : Color.rgb(202, 211, 224));
-                nameLabel.setTypeface(Typeface.DEFAULT, floatChanged(value) ? Typeface.BOLD : Typeface.NORMAL);
+                styleSliderName(nameLabel, value);
                 if (!suppressSliderEvents) {
                     if (fromUser) {
                         renderInteractivePreview();
@@ -2979,15 +3081,28 @@ public final class MainActivity extends Activity {
             setSeekValue(seekBar, resetValue, min, max);
             suppressSliderEvents = false;
             updateSliderLabel(valueInput, label, resetValue);
-            nameLabel.setTextColor(Color.rgb(202, 211, 224));
-            nameLabel.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
+            styleSliderName(nameLabel, resetValue);
             renderControls();
             renderPreview(false);
         });
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        rowParams.bottomMargin = dp(8);
+        rowParams.bottomMargin = dp(6);
         controls.addView(sliderRow, rowParams);
+    }
+
+    /** 滑杆名称：有改动时加粗变白，并点亮归零按钮；点名称也能归零。 */
+    private void styleSliderName(TextView nameLabel, float value) {
+        boolean changed = floatChanged(value);
+        nameLabel.setTextColor(changed ? Color.WHITE : Color.rgb(176, 180, 188));
+        nameLabel.setTypeface(Typeface.DEFAULT, changed ? Typeface.BOLD : Typeface.NORMAL);
+        Object tag = nameLabel.getTag();
+        if (tag instanceof View) {
+            View reset = (View) tag;
+            reset.setAlpha(changed ? 0.9f : 0.2f);
+            reset.setEnabled(changed);
+        }
+        nameLabel.setClickable(changed);
     }
 
     private void attachSliderDoubleTap(SeekBar seekBar, SliderBinding binding, TextView valueLabel,
@@ -3059,8 +3174,7 @@ public final class MainActivity extends Activity {
         consumer.accept(steppedValue);
         binding.value = steppedValue;
         updateSliderLabel(valueLabel, label, steppedValue);
-        nameLabel.setTextColor(floatChanged(steppedValue) ? Color.WHITE : Color.rgb(202, 211, 224));
-        nameLabel.setTypeface(Typeface.DEFAULT, floatChanged(steppedValue) ? Typeface.BOLD : Typeface.NORMAL);
+        styleSliderName(nameLabel, steppedValue);
         rebuildPanelTabs();
         renderPreview(false);
     }
@@ -3186,21 +3300,18 @@ public final class MainActivity extends Activity {
         if (statusPill == null) {
             return;
         }
-        StringBuilder status = new StringBuilder("实时预览");
-        if (adjustPanelsHaveChanges() || panelHasChanges(PANEL_FILTER)
-                || panelHasChanges(PANEL_CURVE) || panelHasChanges(PANEL_SIZE)) {
-            status.append("  ·  已修改");
-        }
+        List<String> modes = new ArrayList<>();
         if (clippingWarningEnabled) {
-            status.append("  ·  裁切警告");
+            modes.add("裁切警告");
         }
         if (compareSliderMode) {
-            status.append("  ·  滑杆对比");
+            modes.add("滑杆对比");
         }
         if (whiteBalancePickMode || localPickMode) {
-            status.append("  ·  点选模式");
+            modes.add("点按画面取点");
         }
-        statusPill.setText(status.toString());
+        statusPill.setText(TextUtils.join("  ·  ", modes));
+        statusPill.setVisibility(modes.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void showHistoryDialog() {
@@ -4565,7 +4676,7 @@ public final class MainActivity extends Activity {
         button.setMinWidth(0);
         button.setPadding(dp(10), 0, dp(10), 0);
         button.setBackground(createButtonBackground(selected, accent));
-        button.setElevation(selected ? dp(6) : dp(3));
+        button.setElevation(0f);
         button.setStateListAnimator(null);
         return button;
     }
@@ -4578,9 +4689,9 @@ public final class MainActivity extends Activity {
                         new int[] {}
                 },
                 new int[] {
-                        Color.rgb(112, 126, 145),
+                        Color.rgb(92, 96, 104),
                         Color.WHITE,
-                        selected ? Color.WHITE : blend(Color.rgb(223, 234, 247), accent, 0.28f)
+                        selected ? Color.WHITE : Color.rgb(204, 207, 214)
                 });
     }
 
@@ -4596,48 +4707,18 @@ public final class MainActivity extends Activity {
 
     private LayerDrawable createButtonBackgroundLayer(boolean selected, int accent,
             boolean pressed, boolean disabled) {
-        int radius = dp(14);
-        int fillTop;
-        int fillBottom;
-        int strokeColor;
-        if (selected) {
-            fillTop = blend(Color.rgb(25, 36, 55), accent, pressed ? 0.58f : 0.74f);
-            fillBottom = blend(Color.rgb(9, 14, 24), accent, pressed ? 0.82f : 0.96f);
-            strokeColor = blend(Color.WHITE, accent, pressed ? 0.38f : 0.52f);
-        } else {
-            fillTop = blend(Color.rgb(35, 45, 66), accent, pressed ? 0.2f : 0.13f);
-            fillBottom = blend(Color.rgb(9, 14, 24), accent, pressed ? 0.18f : 0.08f);
-            strokeColor = blend(Color.rgb(64, 82, 108), accent, pressed ? 0.5f : 0.36f);
-        }
+        GradientDrawable fill = new GradientDrawable();
+        fill.setCornerRadius(dp(10));
         if (disabled) {
-            fillTop = Color.rgb(18, 24, 34);
-            fillBottom = Color.rgb(10, 14, 21);
-            strokeColor = Color.rgb(34, 44, 60);
+            fill.setColor(Color.rgb(24, 25, 29));
+        } else if (selected) {
+            fill.setColor(blend(Color.rgb(40, 41, 47), accent, pressed ? 0.34f : 0.24f));
+            fill.setStroke(dp(1), blend(Color.rgb(120, 122, 128), accent, 0.7f));
+        } else {
+            fill.setColor(pressed ? Color.rgb(46, 47, 53) : Color.rgb(31, 32, 37));
         }
-
-        GradientDrawable shadow = new GradientDrawable();
-        shadow.setColor(Color.argb(selected ? 112 : 82, 0, 0, 0));
-        shadow.setCornerRadius(radius);
-
-        GradientDrawable fill = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {fillTop, fillBottom});
-        fill.setCornerRadius(radius);
-
-        GradientDrawable shine = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {disabled ? Color.TRANSPARENT : Color.argb(selected ? 76 : 42, 255, 255, 255),
-                        Color.TRANSPARENT});
-        shine.setCornerRadius(radius);
-
-        GradientDrawable stroke = new GradientDrawable();
-        stroke.setColor(Color.TRANSPARENT);
-        stroke.setCornerRadius(radius);
-        stroke.setStroke(dp(selected ? 2 : 1), strokeColor);
-
-        LayerDrawable layers = new LayerDrawable(new Drawable[] {shadow, fill, shine, stroke});
-        layers.setLayerInset(0, dp(1), dp(3), dp(1), 0);
-        layers.setLayerInset(1, 0, 0, 0, dp(2));
-        layers.setLayerInset(2, dp(1), dp(1), dp(1), dp(2));
-        layers.setLayerInset(3, 0, 0, 0, dp(2));
+        LayerDrawable layers = new LayerDrawable(new Drawable[] {fill});
+        layers.setLayerInset(0, 0, dp(1), 0, dp(1));
         return layers;
     }
 
