@@ -163,6 +163,9 @@ public final class MainActivity extends Activity {
     private ImageView previewImageView;
     private HorizontalScrollView presetScrollView;
     private LinearLayout panelTabs;
+    private HorizontalScrollView toolScroll;
+    private TextView panelHeaderTitle;
+    private Button panelResetButton;
     private LinearLayout controls;
     private ScrollView controlScroll;
     private static final int UI_BG = 0xFF0E0F12;
@@ -854,29 +857,57 @@ public final class MainActivity extends Activity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setBackgroundColor(UI_PANEL);
-        panel.setPadding(landscape ? dp(8) : 0, 0, landscape ? dp(8) : 0, 0);
-        panelTabs = new LinearLayout(this);
-        panelTabs.setOrientation(LinearLayout.HORIZONTAL);
-        panelTabs.setPadding(dp(8), 0, dp(8), 0);
-        panelTabs.setBackgroundColor(UI_PANEL);
-        panel.addView(panelTabs, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(46)));
-        View tabDivider = new View(this);
-        tabDivider.setBackgroundColor(Color.argb(20, 255, 255, 255));
-        panel.addView(tabDivider, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 1));
-        rebuildPanelTabs();
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(18), dp(8), dp(10), 0);
+        panelHeaderTitle = new TextView(this);
+        panelHeaderTitle.setTextColor(Color.WHITE);
+        panelHeaderTitle.setTextSize(15f);
+        panelHeaderTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        header.addView(panelHeaderTitle, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        panelResetButton = createButton("重置");
+        panelResetButton.setTextSize(12f);
+        panelResetButton.setPadding(dp(14), 0, dp(14), 0);
+        panelResetButton.setOnClickListener(v -> resetPanel(activePanel));
+        header.addView(panelResetButton, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(30)));
+        panel.addView(header, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(42)));
 
         controlScroll = new ScrollView(this);
         controlScroll.setFillViewport(false);
+        controlScroll.setVerticalScrollBarEnabled(false);
         controlScroll.setBackgroundColor(UI_PANEL);
         controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.VERTICAL);
-        controls.setPadding(dp(16), dp(4), dp(16), landscape ? dp(24) : dp(18));
+        controls.setPadding(dp(16), 0, dp(16), dp(12));
         controls.setBackgroundColor(UI_PANEL);
         controlScroll.addView(controls);
         panel.addView(controlScroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        View toolDivider = new View(this);
+        toolDivider.setBackgroundColor(Color.argb(20, 255, 255, 255));
+        panel.addView(toolDivider, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 1));
+
+        toolScroll = new HorizontalScrollView(this);
+        toolScroll.setHorizontalScrollBarEnabled(false);
+        toolScroll.setFillViewport(true);
+        toolScroll.setBackgroundColor(UI_BG);
+        panelTabs = new LinearLayout(this);
+        panelTabs.setOrientation(LinearLayout.HORIZONTAL);
+        panelTabs.setGravity(Gravity.CENTER);
+        panelTabs.setPadding(dp(4), 0, dp(4), 0);
+        toolScroll.addView(panelTabs, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        panel.addView(toolScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(64)));
+        rebuildPanelTabs();
         return panel;
     }
 
@@ -891,8 +922,8 @@ public final class MainActivity extends Activity {
 
     private int portraitPanelHeight() {
         int heightPixels = getResources().getDisplayMetrics().heightPixels;
-        int target = Math.round(heightPixels * 0.38f);
-        return Math.max(dp(286), Math.min(dp(370), target));
+        int target = Math.round(heightPixels * 0.42f);
+        return Math.max(dp(320), Math.min(dp(430), target));
     }
 
     private View createToolbar() {
@@ -915,6 +946,27 @@ public final class MainActivity extends Activity {
         title.setPadding(dp(4), 0, 0, 0);
         toolbar.addView(title, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+
+        ImageButton compareButton = createIconButton(R.drawable.ic_compare, "按住查看原图");
+        compareButton.setOnTouchListener((view, event) -> {
+            int touchAction = event.getActionMasked();
+            if (touchAction == MotionEvent.ACTION_DOWN) {
+                view.setPressed(true);
+                compareActive = true;
+                renderComparePreview();
+                return true;
+            }
+            if (touchAction == MotionEvent.ACTION_UP || touchAction == MotionEvent.ACTION_CANCEL) {
+                view.setPressed(false);
+                if (compareActive) {
+                    compareActive = false;
+                    renderPreview(false);
+                }
+                return true;
+            }
+            return true;
+        });
+        toolbar.addView(compareButton, toolbarIconParams());
 
         ImageButton aiButton = createIconButton(R.drawable.ic_auto, "AI 助手（长按一键优化）");
         aiButton.setOnClickListener(v -> showAiAssistantDialog());
@@ -2302,63 +2354,167 @@ public final class MainActivity extends Activity {
 
     private void rebuildPanelTabs() {
         panelTabs.removeAllViews();
-        addPrimaryPanelTab("滤镜", PANEL_FILTER, activePanel == PANEL_FILTER,
-                panelHasChanges(PANEL_FILTER));
-        addPrimaryPanelTab("调节", activeAdjustPanel, isAdjustPanel(activePanel),
-                adjustPanelsHaveChanges());
-        addPrimaryPanelTab("曲线", PANEL_CURVE, activePanel == PANEL_CURVE,
-                panelHasChanges(PANEL_CURVE));
-        addPrimaryPanelTab("裁剪", PANEL_SIZE, activePanel == PANEL_SIZE,
-                panelHasChanges(PANEL_SIZE));
+        addToolItem("滤镜", R.drawable.ic_filter, PANEL_FILTER, null);
+        addToolItem("自动", R.drawable.ic_auto, -1, this::autoEnhance);
+        addToolItem("裁剪", R.drawable.ic_crop, PANEL_SIZE, null);
+        addToolItem("光线", R.drawable.ic_light, PANEL_LIGHT, null);
+        addToolItem("颜色", R.drawable.ic_color, PANEL_COLOR, null);
+        addToolItem("混色", R.drawable.ic_hsl, PANEL_HSL, null);
+        addToolItem("曲线", R.drawable.ic_curve, PANEL_CURVE, null);
+        addToolItem("效果", R.drawable.ic_effects, PANEL_EFFECTS, null);
+        updatePanelHeader();
     }
 
-    private void addPrimaryPanelTab(String label, int panel, boolean selected, boolean changed) {
-        TextView tab = new TextView(this);
-        if (changed) {
-            android.text.SpannableString text = new android.text.SpannableString(label + " •");
-            text.setSpan(new android.text.style.ForegroundColorSpan(Color.rgb(255, 196, 86)),
-                    label.length() + 1, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            tab.setText(text);
-        } else {
-            tab.setText(label);
-        }
-        tab.setTextSize(14f);
-        tab.setGravity(Gravity.CENTER);
-        tab.setTextColor(selected ? Color.WHITE : UI_TEXT_SECONDARY);
-        tab.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
-        if (selected) {
-            GradientDrawable line = new GradientDrawable();
-            line.setColor(Color.WHITE);
-            line.setCornerRadius(dp(1));
-            LayerDrawable indicator = new LayerDrawable(new Drawable[] {line});
-            indicator.setLayerGravity(0, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            indicator.setLayerSize(0, dp(20), dp(2));
-            tab.setBackground(indicator);
-        }
-        tab.setOnClickListener(v -> {
+    /** 底部工具栏的一项：图标 + 文字；panel < 0 表示点按执行动作而不是切换面板。 */
+    private void addToolItem(String label, int iconRes, int panel, Runnable action) {
+        boolean selected = panel >= 0 && activePanel == panel;
+        boolean changed = panel >= 0 && panelHasChanges(panel);
+        int color = selected ? Color.WHITE : UI_TEXT_SECONDARY;
+
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER);
+        item.setBackgroundResource(R.drawable.bg_icon_button);
+        item.setContentDescription(label);
+
+        View dot = new View(this);
+        GradientDrawable dotShape = new GradientDrawable();
+        dotShape.setShape(GradientDrawable.OVAL);
+        dotShape.setColor(Color.rgb(255, 196, 86));
+        dot.setBackground(dotShape);
+        dot.setVisibility(changed ? View.VISIBLE : View.INVISIBLE);
+        LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(dp(4), dp(4));
+        dotParams.bottomMargin = dp(3);
+        item.addView(dot, dotParams);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(color);
+        item.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
+
+        TextView text = new TextView(this);
+        text.setText(label);
+        text.setTextSize(11f);
+        text.setTextColor(color);
+        text.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
+        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        textParams.topMargin = dp(3);
+        item.addView(text, textParams);
+
+        item.setOnClickListener(v -> {
+            if (action != null) {
+                action.run();
+                return;
+            }
+            if (activePanel == panel) {
+                return;
+            }
             activePanel = panel;
             if (isAdjustPanel(panel)) {
                 activeAdjustPanel = panel;
             }
-            rebuildPanelTabs();
             renderControls();
             if (controlScroll != null) {
                 controlScroll.scrollTo(0, 0);
             }
+            scrollToolIntoView(v);
         });
-        panelTabs.addView(tab, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+        panelTabs.addView(item, new LinearLayout.LayoutParams(dp(62), LinearLayout.LayoutParams.MATCH_PARENT));
     }
+
+    private void scrollToolIntoView(View item) {
+        if (toolScroll == null) {
+            return;
+        }
+        toolScroll.post(() -> {
+            int target = item.getLeft() - (toolScroll.getWidth() - item.getWidth()) / 2;
+            toolScroll.smoothScrollTo(Math.max(0, target), 0);
+        });
+    }
+
+    private String panelTitle(int panel) {
+        switch (panel) {
+            case PANEL_FILTER:
+                return "滤镜";
+            case PANEL_SIZE:
+                return "裁剪与旋转";
+            case PANEL_LIGHT:
+                return "光线";
+            case PANEL_COLOR:
+                return "颜色";
+            case PANEL_HSL:
+                return "混色";
+            case PANEL_CURVE:
+                return "曲线";
+            case PANEL_EFFECTS:
+                return "效果";
+            default:
+                return "";
+        }
+    }
+
+    private void updatePanelHeader() {
+        if (panelHeaderTitle == null) {
+            return;
+        }
+        panelHeaderTitle.setText(panelTitle(activePanel));
+        boolean resettable = activePanel != PANEL_FILTER && panelHasChanges(activePanel);
+        panelResetButton.setVisibility(resettable ? View.VISIBLE : View.INVISIBLE);
+    }
+
+    /** 只重置当前面板的参数，可撤销。 */
+    private void resetPanel(int panel) {
+        if (!panelHasChanges(panel)) {
+            return;
+        }
+        pushUndoSnapshot("重置" + panelTitle(panel));
+        if (panel == PANEL_SIZE) {
+            geometry.reset();
+        } else if (panel == PANEL_CURVE) {
+            curves.reset();
+        } else if (panel == PANEL_LIGHT) {
+            adjustments.exposure = 0f;
+            adjustments.brightness = 0f;
+            adjustments.highlights = 0f;
+            adjustments.shadows = 0f;
+            adjustments.contrast = 0f;
+        } else if (panel == PANEL_COLOR) {
+            adjustments.saturation = 0f;
+            adjustments.temperature = 0f;
+            adjustments.tint = 0f;
+        } else if (panel == PANEL_HSL) {
+            for (int i = 0; i < ColorAdjustments.MIX_COUNT; i++) {
+                adjustments.mixHue[i] = 0f;
+                adjustments.mixSaturation[i] = 0f;
+                adjustments.mixLuminance[i] = 0f;
+            }
+        } else if (panel == PANEL_EFFECTS) {
+            adjustments.vignette = 0f;
+            adjustments.dehaze = 0f;
+            adjustments.ambiance = 0f;
+            adjustments.fade = 0f;
+            adjustments.sharpness = 0f;
+            adjustments.noiseReduction = 0f;
+            adjustments.grain = 0f;
+        }
+        renderControls();
+        renderPreview(false);
+        Toast.makeText(this, "已重置" + panelTitle(panel), Toast.LENGTH_SHORT).show();
+    }
+
+
 
     private void renderControls() {
         if (panelTabs != null) {
             rebuildPanelTabs();
         }
+        updatePanelHeader();
         controls.removeAllViews();
         sliderBindings.clear();
         curveView = null;
         if (isAdjustPanel(activePanel)) {
             activeAdjustPanel = activePanel;
-            renderAdjustSwitcher();
         }
         if (activePanel == PANEL_SIZE) {
             renderSizePanel();
@@ -2378,24 +2534,9 @@ public final class MainActivity extends Activity {
         updateCropOverlay();
     }
 
-    private void renderAdjustSwitcher() {
-        GridLayout grid = createButtonGrid(4);
-        addAdjustButton(grid, "光线", PANEL_LIGHT);
-        addAdjustButton(grid, "色彩", PANEL_COLOR);
-        addAdjustButton(grid, "HSL", PANEL_HSL);
-        addAdjustButton(grid, "效果", PANEL_EFFECTS);
-        controls.addView(grid);
-    }
 
-    private void addAdjustButton(GridLayout grid, String label, int panel) {
-        String displayLabel = panelHasChanges(panel) ? label + " •" : label;
-        addColorModeButton(grid, displayLabel, semanticAccent(label), activePanel == panel, () -> {
-            activePanel = panel;
-            activeAdjustPanel = panel;
-            rebuildPanelTabs();
-            renderControls();
-        });
-    }
+
+
 
     private void renderSizePanel() {
         controls.addView(createSectionLabel("裁剪比例"));
@@ -2511,7 +2652,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderFilterPanel() {
-        controls.addView(createSectionLabel("预设滤镜"));
         controls.addView(createPresetStrip());
         if (activeFilterPreset != null) {
             addSlider("滤镜强度", filterStrength, 0f, 1f, value -> {
@@ -2519,7 +2659,7 @@ public final class MainActivity extends Activity {
                 applyFilterStrength();
             });
         }
-        controls.addView(createSectionLabel("常用"));
+        controls.addView(createSectionLabel("快速调整"));
         addSlider("曝光", adjustments.exposure, -1f, 1f, value -> adjustments.exposure = value);
         addSlider("对比度", adjustments.contrast, -1f, 1f, value -> adjustments.contrast = value);
         addSlider("色温", adjustments.temperature, -1f, 1f, value -> adjustments.temperature = value);
@@ -2527,7 +2667,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderLightPanel() {
-        controls.addView(createSectionLabel("光线"));
         addSlider("曝光", adjustments.exposure, -1f, 1f, value -> adjustments.exposure = value);
         addSlider("明亮度", adjustments.brightness, -1f, 1f, value -> adjustments.brightness = value);
         addSlider("高光", adjustments.highlights, -1f, 1f, value -> adjustments.highlights = value);
@@ -2536,7 +2675,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderColorPanel() {
-        controls.addView(createSectionLabel("基础色彩"));
         LinearLayout actionRow = createButtonRow();
         addModeButton(actionRow, "白平衡吸管", whiteBalancePickMode, this::startWhiteBalancePicker);
         addModeButton(actionRow, clippingWarningEnabled ? "裁切警告开" : "裁切警告", clippingWarningEnabled, () -> {
@@ -2551,7 +2689,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderHslPanel() {
-        controls.addView(createSectionLabel("原色 / HSL"));
         GridLayout row = createButtonGrid(4);
         String[] names = {"红", "橙", "黄", "绿", "青", "蓝", "紫", "洋红"};
         for (int i = 0; i < names.length; i++) {
@@ -2571,7 +2708,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderCurvePanel() {
-        controls.addView(createSectionLabel("曲线通道"));
         LinearLayout row = createButtonRow();
         addCurveButton(row, "亮度", CurveSet.LUMINANCE, Color.rgb(95, 179, 243));
         addCurveButton(row, "红", CurveSet.RED, Color.rgb(238, 91, 91));
@@ -2651,7 +2787,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderEffectsPanel() {
-        controls.addView(createSectionLabel("效果"));
         addSlider("晕影", adjustments.vignette, -1f, 1f, value -> adjustments.vignette = value);
         addSlider("去模糊", adjustments.dehaze, -1f, 1f, value -> adjustments.dehaze = value);
         addSlider("氛围", adjustments.ambiance, -1f, 1f, value -> adjustments.ambiance = value);
@@ -3142,13 +3277,18 @@ public final class MainActivity extends Activity {
     private void commitSliderInput(EditText input, SeekBar seekBar, SliderBinding binding,
             TextView nameLabel, String label, float min, float max, SliderConsumer consumer) {
         String rawValue = input.getText().toString().trim();
-        if (rawValue.isEmpty() || "-".equals(rawValue) || ".".equals(rawValue) || "-.".equals(rawValue)) {
+        if (rawValue.isEmpty() || "-".equals(rawValue) || "+".equals(rawValue) || ".".equals(rawValue)
+                || "-.".equals(rawValue)) {
             updateSliderLabel(input, label, binding.value);
             return;
         }
         try {
+            float parsed = Float.parseFloat(rawValue.replace("°", "").replace("+", ""));
+            if (!isDegreeSlider(label)) {
+                parsed /= 100f;
+            }
             applySliderValue(seekBar, binding, input, nameLabel, label,
-                    Float.parseFloat(rawValue), min, max, consumer, true);
+                    parsed, min, max, consumer, true);
         } catch (NumberFormatException exception) {
             updateSliderLabel(input, label, binding.value);
             Toast.makeText(this, "请输入有效数值", Toast.LENGTH_SHORT).show();
@@ -3180,7 +3320,19 @@ public final class MainActivity extends Activity {
     }
 
     private void updateSliderLabel(TextView label, String name, float value) {
-        label.setText(String.format(java.util.Locale.US, "%.2f", value));
+        label.setText(formatSliderValue(name, value));
+    }
+
+    private boolean isDegreeSlider(String name) {
+        return name.contains("旋转");
+    }
+
+    private String formatSliderValue(String name, float value) {
+        if (isDegreeSlider(name)) {
+            return String.format(java.util.Locale.US, "%.1f°", value);
+        }
+        int scaled = Math.round(value * 100f);
+        return scaled > 0 ? "+" + scaled : String.valueOf(scaled);
     }
 
     private void setSeekValue(SeekBar seekBar, float value, float min, float max) {

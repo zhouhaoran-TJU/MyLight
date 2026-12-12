@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "2.2-beta",
+  "versionCode": 14,
+  "versionName": "2.3-beta",
   "apkUrl": "https://github.com/zhouhaoran-TJU/MyLight/raw/main/dist/MyLight-beta.apk",
-  "notes": "界面全新简约风格：中性深色配色、平面按钮、图标顶栏和白色保存键；分页改为文字加下划线，改动用黄点提示；滑杆去掉卡片，点名称或归零图标即可复位；工具菜单改为底部面板；长按 AI 一键优化、长按撤销看历史、长按保存进导出设置。"
+  "notes": "参考 Lightroom 重排布局：底部工具栏一键切换滤镜、自动、裁剪、光线、颜色、混色、曲线、效果，改动用小黄点提示；面板顶部显示名称并可单独重置当前面板；顶栏新增按住看原图；滑杆数值改为 -100 到 +100，旋转显示角度；面板加高。"
 }
